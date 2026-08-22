@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OA TECHNOLOGIES — Closer</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body{padding:30px;background:#e9e8e3}
+    .closer{max-width:1180px;margin:auto}
+    .closer-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin:30px 0}
+    .closer-head h1{font-size:56px;margin:0;letter-spacing:-.06em}
+    .closer-head p{max-width:500px;font-size:12px}
+    .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+    .stat{background:#f4f3ee;border:1px solid rgba(255,255,255,.9);border-radius:18px;padding:16px}
+    .stat span{display:block;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#727772;font-weight:800}
+    .stat b{display:block;font-size:24px;margin-top:8px}
+    .grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:12px;margin-top:12px}
+    .panel{background:#f4f3ee;border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:22px}
+    .lead{border:1px solid var(--line);border-radius:15px;padding:14px;display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:8px}
+    .lead strong{display:block;font-size:11px}.lead small{display:block;font-size:8px;color:#747974;margin-top:4px;line-height:1.4}
+    .pill{display:inline-flex;margin-top:8px;background:#e3e4de;padding:5px 8px;border-radius:999px;font-size:8px;font-weight:800}
+    .actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+    .actions button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 8px;font-size:8px;font-weight:800}
+    .actions .sign{background:#111311;color:#fff}
+    @media(max-width:850px){.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.closer-head{display:block}.closer-head p{margin-top:10px}}
+  </style>
+</head>
+<body>
+<div class="closer">
+  <a class="brand" href="index.html">
+    <svg viewBox="0 0 180 64"><path d="M34 10c-15 0-26 10-26 22s11 22 26 22 26-10 26-22S49 10 34 10Z"/><path d="M81 52 105 11l24 41M92 36h26"/><path d="M58 32h21"/></svg>
+    <span>OA TECHNOLOGIES</span>
+  </a>
+
+  <div class="closer-head">
+    <div><span class="micro">Interne</span><h1>Closer board</h1></div>
+    <p>Chaque appel doit finir avec un statut clair : refusé, qualifié, accepté, offre validée ou signé.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span>Nouveaux</span><b id="n">0</b></div>
+    <div class="stat"><span>Qualifiés</span><b id="q">0</b></div>
+    <div class="stat"><span>Acceptés</span><b id="a">0</b></div>
+    <div class="stat"><span>Offre validée</span><b id="o">0</b></div>
+    <div class="stat"><span>Signés</span><b id="s">0</b></div>
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Ajouter</h2>
+      <form id="manual">
+        <label>Nom<input name="name" required></label>
+        <label>Entreprise<input name="company"></label>
+        <label>Marché<select name="market"><option>Suisse</option><option>France</option></select></label>
+        <label>Budget<input name="budget"></label>
+        <label>Projet<textarea name="project" rows="4" required></textarea></label>
+        <button class="submit-btn" type="submit">Ajouter</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Pipeline</h2>
+      <div id="list"></div>
+    </section>
+  </div>
+</div>
+<script>
+(() => {
+  const KEY="oa_leads";
+  let leads=[]; try{leads=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
+  const save=()=>{localStorage.setItem(KEY,JSON.stringify(leads));render()}
+  const esc=s=>String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
+  function render(){
+    const c=x=>leads.filter(l=>l.status===x).length;
+    n.textContent=c("Nouveau");q.textContent=c("Qualifié");a.textContent=c("Accepté");o.textContent=c("Offre validée");s.textContent=c("Signé");
+    list.innerHTML=leads.length?leads.map((x,i)=>`
+      <div class="lead">
+        <div>
+          <strong>${esc(x.name)}${x.company?" · "+esc(x.company):""}</strong>
+          <small>${esc(x.market)} · ${esc(x.budget||"Budget non renseigné")}</small>
+          <small>${esc(x.project)}</small>
+          <span class="pill">${esc(x.status||"Nouveau")}</span>
+        </div>
+        <div class="actions">
+          <button data-i="${i}" data-st="Refusé">Refuser</button>
+          <button data-i="${i}" data-st="Qualifié">Qualifié</button>
+          <button data-i="${i}" data-st="Accepté">Accepter</button>
+          <button data-i="${i}" data-st="Offre validée">Offre validée</button>
+          <button class="sign" data-i="${i}" data-st="Signé">✓ Signé</button>
+        </div>
+      </div>`).join(""):"<p>Aucun prospect.</p>";
+    document.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{leads[+b.dataset.i].status=b.dataset.st;save()});
+  }
+  manual.onsubmit=e=>{e.preventDefault();const d=new FormData(manual);leads.unshift({name:d.get("name"),company:d.get("company"),market:d.get("market"),budget:d.get("budget"),project:d.get("project"),status:"Nouveau"});manual.reset();save()}
+  render();
+})();
+</script>
+</body>
+</html>
